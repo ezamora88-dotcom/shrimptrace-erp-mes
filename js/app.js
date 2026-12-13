@@ -2748,6 +2748,7 @@
     acosuxAuditQr: 'CAJ-26201-03',
     acosuxAuditSearch: '',
     acosuxModalOpId: null,
+    dashboardRightTab: 'qr',
     auditFilter: 'TODOS',
     cameraStream: null,
 
@@ -2966,18 +2967,21 @@
             </div>
           </div>
 
-          <div class="surface-card p-4 flex flex-col justify-between gap-2">
+          <div class="kpi-cold-room p-4 flex flex-col justify-between gap-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide">Cámara de Frío</span>
-              <span class="badge badge-success">-19.8 °C prom.</span>
+              <span class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style="color: #8DEAF7;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+                Cámara de Frío
+              </span>
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md" style="background: rgba(34, 184, 207, 0.22); color: #5CE6FA; border: 1px solid rgba(34, 184, 207, 0.45);">-19.8 °C</span>
             </div>
             <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-bold tabular-nums">${fmtLbs(k.lbsCamaraFrio)}</span>
+              <span class="text-2xl font-extrabold tabular-nums" style="color: #47DDF2;">${fmtLbs(k.lbsCamaraFrio)}</span>
               <span class="text-xs text-[var(--muted-foreground)]">lbs disponibles</span>
             </div>
-            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+            <div class="flex items-center justify-between text-xs pt-2 border-t" style="border-color: rgba(34, 184, 207, 0.24); color: #A6C8D9;">
               <span>Stock: <strong class="text-[var(--foreground)] tabular-nums">${fmtInt(k.cajetasCamaraFrio)} cajetas</strong></span>
-              <span>En Contenedor: <strong class="text-[var(--foreground)] tabular-nums">${fmtLbs(k.lbsContenedores)} lb</strong></span>
+              <span>Reefers: <strong class="text-[var(--foreground)] tabular-nums">${fmtLbs(k.lbsContenedores)} lb</strong></span>
             </div>
           </div>
 
@@ -2987,11 +2991,11 @@
               <span class="badge ${k.rendimientoGlobalPct >= 70 ? 'badge-success' : 'badge-warning'}">Balance masa</span>
             </div>
             <div class="flex items-baseline gap-3">
-              <span class="text-2xl font-bold tabular-nums" style="color:var(--success);">${fmtPct(k.rendimientoGlobalPct)}</span>
+              <span class="text-2xl font-extrabold tabular-nums" style="color:var(--success);">${fmtPct(k.rendimientoGlobalPct)}</span>
               <span class="text-sm font-semibold tabular-nums" style="color:var(--warning);">Merma ${fmtPct(k.mermaGlobalPct)}</span>
             </div>
             <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
-              <span>Merma acumulada en proceso/reproceso:</span>
+              <span>Merma acumulada proceso/reproceso:</span>
               <strong class="text-[var(--foreground)] tabular-nums">${fmtLbs(k.totalMermaLbs)} lb</strong>
             </div>
           </div>
@@ -3002,7 +3006,7 @@
               <span class="badge badge-primary">${k.opProgress.length} OPs</span>
             </div>
             <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-bold tabular-nums">${fmtPct(k.avgOpAvance)}</span>
+              <span class="text-2xl font-extrabold tabular-nums">${fmtPct(k.avgOpAvance)}</span>
               <span class="text-xs text-[var(--muted-foreground)]">promedio empacado</span>
             </div>
             <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
@@ -3028,97 +3032,173 @@
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             ${flowStages.map((st, idx) => `
-              <button type="button" onclick="UI.navigate('${st.mod}','${st.tab}')" class="surface-subtle p-3 text-left hover:border-[var(--primary)] transition-colors cursor-pointer">
+              <button type="button" onclick="UI.navigate('${st.mod}','${st.tab}')" class="surface-subtle p-3 text-left hover:border-[var(--ice)] transition-colors cursor-pointer">
                 <div class="flex items-center justify-between gap-1 mb-1">
                   <span class="text-xs font-semibold text-[var(--muted-foreground)]">${idx + 1}. ${esc(st.label)}</span>
                   <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${st.color};"></span>
                 </div>
-                <div class="text-lg font-bold tabular-nums">${fmtLbs(st.lbs)} <span class="text-xs font-normal text-[var(--muted-foreground)]">lb</span></div>
+                <div class="text-lg font-extrabold tabular-nums">${fmtLbs(st.lbs)} <span class="text-xs font-normal text-[var(--muted-foreground)]">lb</span></div>
                 <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(st.sub)}</div>
               </button>
             `).join('')}
           </div>
         </section>
 
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <section class="surface-card p-4 xl:col-span-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <h2 class="text-sm font-bold">Avance Porcentual de Órdenes de Producción Activas</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Libras empacadas, cajetas generadas y estado contable Acosux por cliente</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" class="btn-secondary text-xs" onclick="UI.navigate('acosux','conciliacion')">Cuadre por OP</button>
-                <button type="button" class="btn-secondary text-xs" onclick="UI.navigate('recepcion','ordenes')">Gestionar OPs</button>
-              </div>
-            </div>
-            <div class="space-y-3">
-              ${k.opProgress.map(op => `
-                <div class="surface-subtle p-3.5 space-y-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${esc(op.id)}</span>
-                      <span class="font-semibold text-sm">${esc(op.cliente)}</span>
-                      <span class="text-xs text-[var(--muted-foreground)]">· ${esc(op.destino)}</span>
-                      ${this.statusBadge(op.estado)}
+        ${(() => {
+          const featuredQrId = state.passports[this.terminalSelectedQr]
+            ? this.terminalSelectedQr
+            : (state.passports['CAJ-26201-03'] ? 'CAJ-26201-03' : Object.keys(state.passports)[0]);
+          const featuredLin = featuredQrId ? Engine.resolveFullLineage(featuredQrId) : null;
+          const featuredSvg = featuredLin ? QRGen.toSVG(`SHRIMPTRACE|${featuredLin.passport.qrId}|${featuredLin.passport.opId}|${featuredLin.passport.etapaActual}`, 106) : '';
+          const featuredOrigin = featuredLin && featuredLin.origins[0] ? featuredLin.origins[0] : null;
+          const featuredTimeline = featuredLin ? featuredLin.timeline.slice(-5) : [];
+          const quickQrOptions = Object.values(state.passports).filter(p => p.tipo === 'CAJETA' || p.tipo === 'CONTENEDOR' || p.tipo === 'REPROCESO').slice(0, 8);
+          const rightTab = this.dashboardRightTab || 'qr';
+
+          return `
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+              <section class="surface-card p-4 xl:col-span-2 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h2 class="text-sm font-bold">Órdenes de Producción en Curso</h2>
+                      <p class="text-xs text-[var(--muted-foreground)]">Avance porcentual, desglose por etapa y envío a facturación Acosux</p>
                     </div>
                     <div class="flex items-center gap-2">
-                      <span class="badge badge-neutral">Caja ${op.presentacionCajetaLbs} lbs</span>
-                      <span class="badge badge-primary">${esc(op.certificacionRequerida)}</span>
-                      <span class="text-sm font-bold tabular-nums" style="color:var(--primary);">${fmtPct(op.pctAvance)}</span>
+                      <button type="button" class="btn-secondary text-xs" onclick="UI.navigate('acosux','conciliacion')">Cuadre por OP</button>
+                      <button type="button" class="btn-secondary text-xs" onclick="UI.navigate('recepcion','ordenes')">Nueva Orden</button>
                     </div>
                   </div>
-                  <div class="progress-track">
-                    <div class="progress-fill" style="width:${op.pctAvance}%;background-color:${op.pctAvance >= 85 ? 'var(--success)' : 'var(--primary)'};"></div>
+                  <div class="space-y-3">
+                    ${k.opProgress.map(op => `
+                      <div class="surface-subtle p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#132533] border border-[var(--border-strong)]" style="color: #47DDF2;">${esc(op.id)}</span>
+                            <span class="font-bold text-sm">${esc(op.productoTalla)} · ${fmtLbs(op.librasMeta)} lbs</span>
+                            ${this.statusBadge(op.estado)}
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="badge badge-neutral">Caja ${op.presentacionCajetaLbs} lbs</span>
+                            <span class="badge badge-info">${esc(op.certificacionRequerida)}</span>
+                            <span class="text-sm font-extrabold font-mono tabular-nums" style="color:${op.pctAvance >= 99.9 ? 'var(--success)' : 'var(--primary)'};">${fmtPct(op.pctAvance)}</span>
+                          </div>
+                        </div>
+                        <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap gap-x-3 gap-y-1">
+                          <span>Cliente: <strong class="text-[var(--foreground)]">${esc(op.cliente)}</strong></span>
+                          <span>Destino: <strong class="text-[var(--foreground)]">${esc(op.destino)}</strong></span>
+                          <span>Meta: <strong class="text-[var(--foreground)] tabular-nums">${fmtInt(op.cajetasMeta)} cajetas</strong></span>
+                        </div>
+                        <div class="progress-track">
+                          <div class="progress-fill" style="width:${op.pctAvance}%;background: ${op.pctAvance >= 99.9 ? 'linear-gradient(90deg, #2ECC71, #22B8CF)' : 'linear-gradient(90deg, #F06449, #F5A623)'};"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+                          <div class="rounded-lg px-3 py-2 border border-[var(--border)] bg-[#0E1D29]">
+                            <div class="text-[var(--muted-foreground)]">Recepción</div>
+                            <div class="font-bold text-sm mt-0.5">${fmtLbs(op.recibidoLbs)} lb</div>
+                          </div>
+                          <div class="rounded-lg px-3 py-2 border border-[var(--border)] bg-[#0E1D29]">
+                            <div class="text-[var(--muted-foreground)]">Empacado (${fmtInt(op.cajetasEmpacadas)} c.)</div>
+                            <div class="font-bold text-sm mt-0.5" style="color: #47DDF2;">${fmtLbs(op.empacadoTotalLbs)} lb</div>
+                          </div>
+                          <div class="rounded-lg px-3 py-2 border border-[var(--border)] bg-[#0E1D29]">
+                            <div class="text-[var(--muted-foreground)]">${op.embarcadoLbs > 0 ? 'Embarcado' : 'Cámara Frío'}</div>
+                            <div class="font-bold text-sm mt-0.5" style="color:${op.embarcadoLbs > 0 ? '#4ADE80' : '#EEF4F8'};">${fmtLbs(op.embarcadoLbs > 0 ? op.embarcadoLbs : op.camaraLbs)} lb</div>
+                          </div>
+                        </div>
+                        ${op.estado === 'EMBARCADA_ACOSUX' ? `
+                          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+                            <span class="text-xs text-[var(--muted-foreground)]">Contenedor <strong class="font-mono text-[var(--foreground)]">${esc(op.contenedorDespacho || 'Despachado')}</strong> · Cuadre Δ 0.0 lb verificado</span>
+                            <button type="button" class="btn-primary text-xs py-1.5 px-3" onclick="UI.openAcosuxModal('${esc(op.id)}')">Enviar a Sistema Contable Acosux</button>
+                          </div>
+                        ` : op.estado === 'ENVIADO_ACOSUX' ? `
+                          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+                            <span class="text-xs text-[var(--muted-foreground)]">Comprobante <strong class="font-mono text-[var(--foreground)]">${esc(op.acosuxComprobante || '—')}</strong> · Sello <span class="font-mono">${esc(op.acosuxSelloAuditoria || '—')}</span></span>
+                            <div class="flex items-center gap-1.5">
+                              <button type="button" class="btn-secondary text-xs py-1 px-2.5" onclick="UI.openAcosuxModal('${esc(op.id)}')">Resumen Acosux</button>
+                              <button type="button" class="btn-secondary text-xs py-1 px-2.5" onclick="UI.downloadAcosuxImport('${esc(op.id)}','xlsx')">.XLSX</button>
+                            </div>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `).join('')}
                   </div>
-                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[var(--muted-foreground)]">
-                    <span><strong class="text-[var(--foreground)]">${esc(op.productoTalla)}</strong> · Meta ${fmtInt(op.cajetasMeta)} cajetas</span>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
-                      <span>Meta: <strong class="text-[var(--foreground)]">${fmtLbs(op.librasMeta)} lb</strong></span>
-                      <span>Empacado: <strong class="text-[var(--foreground)]">${fmtLbs(op.empacadoTotalLbs)} lb</strong> (${fmtInt(op.cajetasEmpacadas)} cajas)</span>
-                      <span>Embarcado: <strong style="color:var(--success);">${fmtLbs(op.embarcadoLbs)} lb</strong></span>
-                    </div>
+                </div>
+              </section>
+
+              <!-- Right Control Panel: Featured Live QR Passport & Silent Control Alerts -->
+              <section class="surface-card p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+                  <div class="min-w-0">
+                    <h2 class="text-sm font-bold truncate">${rightTab === 'qr' ? 'Pasaporte QR de Trazabilidad' : 'Control Silencioso y Alertas'}</h2>
+                    <p class="text-xs text-[var(--muted-foreground)] truncate">${rightTab === 'qr' ? 'Lectura acumulativa en vivo' : 'Validaciones automáticas de planta'}</p>
                   </div>
-                  ${op.estado === 'EMBARCADA_ACOSUX' ? `
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
-                      <span class="text-xs text-[var(--muted-foreground)]">Contenedor <strong class="font-mono text-[var(--foreground)]">${esc(op.contenedorDespacho || 'Despachado')}</strong> · Cuadre verificado listo para facturación contable</span>
-                      <button type="button" class="btn-primary text-xs py-1.5 px-3" onclick="UI.openAcosuxModal('${esc(op.id)}')">Enviar a Sistema Contable Acosux</button>
-                    </div>
-                  ` : op.estado === 'ENVIADO_ACOSUX' ? `
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
-                      <span class="text-xs text-[var(--muted-foreground)]">Comprobante <strong class="font-mono text-[var(--foreground)]">${esc(op.acosuxComprobante || '—')}</strong> · Sello <span class="font-mono">${esc(op.acosuxSelloAuditoria || '—')}</span></span>
-                      <div class="flex items-center gap-1.5">
-                        <button type="button" class="btn-secondary text-xs py-1 px-2.5" onclick="UI.openAcosuxModal('${esc(op.id)}')">Resumen Acosux</button>
-                        <button type="button" class="btn-secondary text-xs py-1 px-2.5" onclick="UI.downloadAcosuxImport('${esc(op.id)}','xlsx')">.XLSX</button>
+                  <div class="flex items-center gap-1 bg-[#08131B] p-1 rounded-lg border border-[var(--border)] shrink-0">
+                    <button type="button" onclick="UI.dashboardRightTab='qr'; UI.render();" class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${rightTab === 'qr' ? 'bg-[#162C3D] text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">QR Vivo</button>
+                    <button type="button" onclick="UI.dashboardRightTab='alertas'; UI.render();" class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${rightTab === 'alertas' ? 'bg-[#162C3D] text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">Alertas (${k.alerts.length})</button>
+                  </div>
+                </div>
+
+                ${rightTab === 'qr' && featuredLin ? `
+                  <div class="flex items-center gap-2">
+                    <select aria-label="Seleccionar pasaporte QR en vivo" class="field-select font-mono text-xs flex-1" onchange="UI.terminalSelectedQr = this.value; UI.render();">
+                      ${quickQrOptions.map(q => `<option value="${esc(q.qrId)}" ${q.qrId === featuredQrId ? 'selected' : ''}>${esc(q.qrId)} · ${esc(STAGE_LABELS[q.etapaActual] || q.etapaActual)}</option>`).join('')}
+                    </select>
+                    <button type="button" class="btn-secondary text-xs py-1.5 px-2.5 shrink-0" onclick="UI.openPassportDrawer('${esc(featuredQrId)}')">Abrir</button>
+                  </div>
+
+                  <div class="surface-subtle p-3 flex items-start gap-3">
+                    <div class="bg-white p-1.5 rounded-lg shrink-0 shadow-sm">${featuredSvg}</div>
+                    <div class="min-w-0 flex-1 space-y-1 text-xs">
+                      <div class="font-mono font-bold text-sm truncate" style="color: #47DDF2;">${esc(featuredLin.passport.qrId)}</div>
+                      ${featuredOrigin ? `
+                        <div>Origen: <strong class="text-[var(--foreground)]">Piscina ${esc(featuredOrigin.piscina)}</strong></div>
+                        <div class="text-[var(--muted-foreground)] truncate">${esc(featuredOrigin.granja)}</div>
+                        <div class="font-mono text-[var(--muted-foreground)]">Lote ${esc(featuredOrigin.lotId)} · ${esc(featuredOrigin.certificacion)}</div>
+                      ` : ''}
+                      <div class="pt-1 flex flex-wrap gap-1.5">
+                        ${this.statusBadge(featuredLin.passport.estado)}
+                        <span class="badge badge-info font-mono">${esc(featuredLin.totalPlantTimeLabel)}</span>
                       </div>
                     </div>
-                  ` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </section>
-
-          <section class="surface-card p-4 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h2 class="text-sm font-bold">Control Silencioso y Alertas</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Validaciones automáticas de planta</p>
-              </div>
-              <span class="badge ${k.alerts.some(a => a.level === 'error') ? 'badge-error' : 'badge-success'}">${k.alerts.length} activas</span>
-            </div>
-            <div class="space-y-2.5 flex-1">
-              ${k.alerts.length === 0 ? `<div class="surface-subtle p-4 text-xs text-[var(--muted-foreground)]">Operación nominal sin alertas pendientes.</div>` : k.alerts.map(a => `
-                <div class="surface-subtle p-3 space-y-1" style="border-left: 3px solid ${a.level === 'error' ? 'var(--error)' : a.level === 'warning' ? 'var(--warning)' : 'var(--chart-2)'};">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold text-[var(--foreground)]">${esc(a.title)}</span>
-                    <button type="button" class="text-xs font-semibold shrink-0" style="color:var(--primary);" onclick="UI.navigate('${a.module}','${a.subTab}')">Ir →</button>
                   </div>
-                  <p class="text-xs text-[var(--muted-foreground)]">${esc(a.detail)}</p>
-                </div>
-              `).join('')}
+
+                  <div class="timeline-line space-y-2.5 flex-1">
+                    ${featuredTimeline.map(ev => `
+                      <div class="relative text-xs">
+                        <span class="timeline-dot" style="top: 4px; width: 11px; height: 11px; left: 2.5px; background-color: ${STAGE_COLORS[ev.etapa] || 'var(--ice)'};"></span>
+                        <div class="pl-1">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-semibold text-[var(--foreground)] truncate">${esc(ev.accion)}</span>
+                            <span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${fmtDateTime(ev.timestamp).slice(-5)}</span>
+                          </div>
+                          <div class="text-[var(--muted-foreground)] truncate">${esc(ev.ubicacion || '')} · ${fmtLbs(ev.pesoSalidaLbs)} lb${ev.temperaturaC != null ? ` · ${ev.temperaturaC}°C` : ''}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <div class="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
+                    <button type="button" class="btn-secondary text-xs flex-1" onclick="UI.openThermalModal('${esc(featuredQrId)}')">${ICONS.printer} Etiqueta</button>
+                    <button type="button" class="btn-primary text-xs flex-1" onclick="UI.navigate('terminal')">Escanear en Planta</button>
+                  </div>
+                ` : `
+                  <div class="space-y-2.5 flex-1">
+                    ${k.alerts.length === 0 ? `<div class="surface-subtle p-4 text-xs text-[var(--muted-foreground)]">Operación nominal sin alertas pendientes.</div>` : k.alerts.map(a => `
+                      <div class="surface-subtle p-3 space-y-1" style="border-left: 3px solid ${a.level === 'error' ? 'var(--error)' : a.level === 'warning' ? 'var(--warning)' : 'var(--ice)'};">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold text-[var(--foreground)]">${esc(a.title)}</span>
+                          <button type="button" class="text-xs font-semibold shrink-0" style="color:var(--primary);" onclick="UI.navigate('${a.module}','${a.subTab}')">Ir →</button>
+                        </div>
+                        <p class="text-xs text-[var(--muted-foreground)]">${esc(a.detail)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </section>
             </div>
-          </section>
-        </div>
+          `;
+        })()}
 
         <section class="surface-card p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
