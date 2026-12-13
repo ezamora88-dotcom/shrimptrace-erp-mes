@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShrimpTrace ERP / MES — Trazabilidad Integral y Control de Planta</title>
+  <meta name="description" content="Plataforma operativa MES/ERP para plantas empacadoras de camarón de exportación con trazabilidad QR acumulativa de punta a punta e integración contable Acosux." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden lg:hidden" style="background: rgba(0,0,0,0.45);" onclick="UI.toggleSidebar(false)"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="px-4 py-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background-color: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+              <path d="M17 17h4v4h-4z"></path>
+              <path d="M21 14v.01"></path>
+              <path d="M14 21v.01"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm tracking-tight truncate">ShrimpTrace</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">ERP / MES · Planta GYE</div>
+          </div>
+        </div>
+        <button type="button" class="lg:hidden p-1.5 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)]" onclick="UI.toggleSidebar(false)" aria-label="Cerrar menú">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Navegación principal"></nav>
+
+      <div class="p-3 border-t border-[var(--border)] space-y-2 text-xs">
+        <div class="surface-subtle p-2.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)] truncate">Empacadora Pacífico Sur</span>
+            <span class="badge badge-success" style="font-size: 11px; padding: 1px 6px;">Activa</span>
+          </div>
+          <div id="sidebar-shift" class="text-[var(--muted-foreground)] truncate">Turno A · Planta Guayaquil</div>
+          <div id="persistence-status" class="flex items-center gap-1.5 text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--success);"></span>
+            <span class="truncate">IndexedDB sincronizado</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Control Bar -->
+      <header class="sticky top-0 z-20 h-14 px-4 lg:px-6 border-b border-[var(--border)] flex items-center justify-between gap-3" style="background-color: color-mix(in srgb, var(--background) 92%, transparent); backdrop-filter: blur(8px);">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="lg:hidden p-2 -ml-2 rounded-lg border border-[var(--border)] text-[var(--foreground)]" onclick="UI.toggleSidebar(true)" aria-label="Abrir menú">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-sm sm:text-base font-bold tracking-tight truncate">Dashboard de Planta</h1>
+            <p id="page-subtitle" class="text-xs text-[var(--muted-foreground)] hidden sm:block truncate">Torre de control de trazabilidad acumulativa y saldos en tiempo real</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <form onsubmit="UI.handleGlobalSearch(event)" class="hidden md:flex items-center relative">
+            <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute left-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="global-qr-search" type="text" placeholder="Buscar QR (BIN-, CAJ-, EXP...)" class="field-input pl-8 pr-3 py-1.5 w-48 lg:w-56 text-xs font-mono" autocomplete="off" />
+          </form>
+          <button type="button" id="btn-load-operation" class="btn-secondary text-xs py-1.5 px-2.5" onclick="UI.loadFullOperationPreset()" title="Precarga el flujo operativo completo con 5 lotes escalonados y 1 OP embarcada lista para Acosux">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Cargar Datos de Operación</span>
+          </button>
+          <button type="button" class="btn-secondary text-xs py-1.5 px-2.5" onclick="UI.navigate('terminal')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+            <span class="hidden sm:inline">Escáner QR</span>
+          </button>
+          <div id="plant-clock" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
+        </div>
+      </header>
+
+      <!-- Main Module Content -->
+      <main id="main-content" class="flex-1 min-w-0 p-4 lg:p-6 space-y-5"></main>
+    </div>
+  </div>
+
+  <!-- Slide-over Cumulative QR Passport Drawer -->
+  <div id="passport-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0" style="background: rgba(0,0,0,0.5);" onclick="UI.closePassportDrawer()"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-2xl bg-[var(--card)] border-l border-[var(--border)] flex flex-col shadow-2xl">
+      <div id="passport-drawer-header" class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0"></div>
+      <div id="passport-drawer-body" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Industrial Thermal Label Modal (100mm x 70mm) -->
+  <div id="thermal-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0" style="background: rgba(0,0,0,0.55);" onclick="UI.closeThermalModal()"></div>
+    <div class="relative z-10 surface-card w-full max-w-xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+        <div>
+          <h2 class="text-sm font-bold">Etiqueta Térmica Industrial (100 × 70 mm)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Lista para impresión térmica directa (Zebra / Honeywell) con Pasaporte QR acumulativo</p>
+        </div>
+        <button type="button" class="p-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" onclick="UI.closeThermalModal()" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="thermal-modal-content"></div>
+      <div id="thermal-modal-actions" class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--border)]"></div>
+    </div>
+  </div>
+
+  <!-- Acosux Accounting & Invoicing Integration Modal -->
+  <div id="acosux-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0" style="background: rgba(0,0,0,0.58);" onclick="UI.closeAcosuxModal()"></div>
+    <div class="relative z-10 surface-card w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div id="acosux-modal-header" class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0"></div>
+      <div id="acosux-modal-body" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+      <div id="acosux-modal-actions" class="px-5 py-3.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
